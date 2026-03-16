@@ -1,0 +1,10 @@
+{
+    "name": "jazzcash",
+    "version": "5.0.0",
+    "display_name": "JazzCash",
+    "description": "JazzCash Online Payment.",
+    "author": "Hafiz",
+    "category": "payment",
+    "has_installer": true,
+    "item_id": ""
+}

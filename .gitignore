@@ -1,0 +1,39 @@
+# Laravel Specific
+# Laravel specific
+/vendor
+/node_modules
+/public/storage
+/public/build
+/public/hot
+/public/uploads
+/storage/*.key
+/storage/framework/cache
+/.phpunit.cache
+/.phpunit.result.cache
+composer.lock
+auth.json
+# IDE and editor files
+# Logs and debug
+# Homestead
+# CI/CD
+
+# IDE and Editor
+/.idea/
+/.vscode/
+/.fleet/
+
+# Logs and Debug
+npm-debug.log
+yarn-error.log
+
+# CI/CD and Env Files
+.env
+.env.backup
+.env.production
+bitbucket-pipelines.yml
+
+# Homestead
+Homestead.json
+Homestead.yaml
+/vendor/
+/public/pdfs

@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="{{ config('settings.app.favicon_url') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/progressbar.js/1.0.1/progressbar.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <title>Auction Report</title>
+    <style>
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .print-page-break {
+                page-break-before: always;
+                page-break-after: always;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+
+            /* Remove margins via @page — browser still imposes tiny default margins */
+            @page {
+                margin: 0;
+                size: A4 portrait;
+            }
+
+            #printReport {
+                display: none !important;
+            }
+
+            #main_image {
+                height: 499px !important;
+            }
+
+            .auction_sheet_image {
+                object-fit: fill !important;
+                height: 95% !important;
+            }
+
+            .auction_details_image {
+                object-fit: fill !important;
+                height: 85vh !important;
+            }
+
+            /* ✅ Hides carousel controls when printing */
+            .carousel-control-prev,
+            .carousel-control-next {
+                display: none !important;
+            }
+
+            /* ✅ Optional: hide indicators (thumbnails) if not needed in print */
+            .carousel-indicators {
+                display: none !important;
+            }
+
+        }
+
+        .print-header {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: center;
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 16px;
+            margin-bottom: 25px !important;
+            background-image: url("{{ asset('images/auctionsheetbg.jpg') }}");
+            background-size: cover;
+            background-position: center center;
+            height: 79px;
+            color: #ffffff;
+        }
+
+        .customBg {
+            background-color: #FAFAFA !important;
+            padding: 24px 48px;
+        }
+
+        .cardparent {
+            border: 1px solid #E1E1E1;
+            border-radius: 4px;
+        }
+
+        .image-previews {
+            margin-top: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .image-previews img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .image-previews img.active {
+            border-color: #007bff;
+        }
+
+        .main-title {
+            font-size: 29px;
+            font-weight: 700;
+        }
+
+        .top-headings {
+            display: flex;
+            justify-content: space-between;
+            border: 1px solid #1BAB6E;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .main-image-section>img {
+            border-radius: 20px;
+            margin-block: 1rem;
+            height: 600px;
+        }
+
+        .rating-section {
+            display: flex;
+            flex-direction: column;
+            gap: 36px;
+            align-items: center;
+            justify-content: center;
+            background: #FAFAFA;
+            border-radius: 25px;
+            padding: 38px 60px;
+            height: 446px;
+        }
+
+        .car-specs-heading {
+            font-size: 14px;
+            font-weight: 400;
+            color: #666;
+        }
+
+        .car-specs {
+            font-size: 17px;
+            font-weight: 600;
+            color: #222;
+        }
+
+        .car-heading-section {
+            display: flex;
+            column-gap: 1rem;
+        }
+
+        .carousel-inner {
+            border-radius: 25px;
+        }
+
+        .print-btn {
+            background-color: #1bab6e;
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+            padding: .5rem 1rem;
+            border-radius: 4px;
+            border: none;
+        }
+
+        .pointname {
+            font-size: 14px;
+            font-weight: 600;
+            color: #000000;
+        }
+
+        .pointdescription {
+            font-size: 14px;
+            font-weight: 400;
+            color: #000000;
+        }
+
+        @media (max-width: 1048px) {
+            .main-title {
+                font-size: 20px;
+            }
+
+            .watermark-img {
+                top: 15% !important;
+                left: 0% !important
+            }
+        }
+
+        @media screen and (max-width: 767px) {
+            .watermark-img {
+                top: 55% !important;
+                left: 0% !important
+            }
+
+            .customBg {
+                padding: 24px 12px;
+            }
+
+            .auction_sheet_image {
+                object-fit: unset !important;
+            }
+
+            .auction_details_image {
+                object-fit: unset !important;
+            }
+        }
+
+        .top-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+    </style>
+
+    {{-- Carousel Arrows Style --}}
+
+    <style>
+        .carousel-control-prev,
+        .carousel-control-next {
+            width: 32px;
+            height: 32px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #1BAB6E;
+            /* active color */
+            opacity: 0.5;
+            border-radius: 50%;
+            z-index: 10;
+        }
+
+        .carousel-control-prev-icon,
+        .carousel-control-next-icon {
+            background-size: 50% 50%;
+        }
+
+        .carousel-control-prev-icon {
+            background-position: 7px center;
+            /* shift right for left arrow */
+        }
+
+        /* Outer margin to shift buttons away from edge */
+        .carousel-control-prev {
+            margin-left: 8px;
+        }
+
+        .carousel-control-next {
+            margin-right: 8px;
+        }
+    </style>
+
+    <style>
+        .carousel-indicators button.thumbnail {
+            width: 100px;
+        }
+
+        .carousel-indicators button.thumbnail:not(.active) {
+            opacity: 0.7;
+        }
+
+        .carousel-indicators {
+            position: static;
+        }
+
+
+        .carousel-inner {
+            border-radius: 10px;
+        }
+
+        .carousel-indicators {
+            margin-right: 0;
+            margin-bottom: 4rem;
+            margin-left: 0;
+        }
+    </style>
+</head>
+
+<body>
+    @php
+        $damagePointsLeft = [
+            ['title' => 'A1', 'description' => 'Small Scratch'],
+            ['title' => 'A3', 'description' => 'Big Scratch'],
+            ['title' => 'E2', 'description' => 'Several Dimples'],
+            ['title' => 'U1', 'description' => 'Small Dent'],
+            ['title' => 'U3', 'description' => 'Big Dent'],
+            ['title' => 'W2', 'description' => 'Repair Mark/Wave'],
+            ['title' => 'S1', 'description' => 'Rust'],
+            ['title' => 'C1', 'description' => 'Corrosion'],
+            ['title' => 'P', 'description' => 'Paint Marked'],
+            ['title' => 'X', 'description' => 'Needs to be replaced'],
+            ['title' => 'X1', 'description' => 'Small crack on windshield'],
+            ['title' => 'B2', 'description' => 'Dent with scratch'],
+            ['title' => 'Y1', 'description' => 'Small Hole or Crack'],
+            ['title' => 'Y3', 'description' => 'Big Hole or Crack'],
+            ['title' => 'RX', 'description' => 'Repaired Windshield needs replacement'],
+        ];
+
+        $damagePointsRight = [
+            ['title' => 'A2', 'description' => 'Scratch'],
+            ['title' => 'E1', 'description' => 'Few Dimples'],
+            ['title' => 'E3', 'description' => 'Many Dimples'],
+            ['title' => 'U2', 'description' => 'Dent'],
+            ['title' => 'W1', 'description' => 'Negligible Repair Mark/Wave'],
+            ['title' => 'W3', 'description' => 'Obvious Repair Mark/Wave'],
+            ['title' => 'S2', 'description' => 'Heavy Rust'],
+            ['title' => 'C2', 'description' => 'Heavy Corrosion'],
+            ['title' => 'H', 'description' => 'Paint Faded'],
+            ['title' => 'XX', 'description' => 'Replaced'],
+            ['title' => 'B1', 'description' => 'Small dent with scratch'],
+            ['title' => 'B3', 'description' => 'Big dent with scratch'],
+            ['title' => 'Y2', 'description' => 'Hole or Crack'],
+            ['title' => 'R', 'description' => 'Repaired Crack on Windshield'],
+            ['title' => 'G', 'description' => 'Stone chip in glass'],
+        ];
+    @endphp
+
+    <section style="margin:0;" class="print-page-break">
+
+        <div class="print-header">
+            <img style="height: 35px;" src="{{ asset('images/Logo-new.png') }}" alt="Logo">
+            <div style="height: 28px; width: 1px; background: #ffffff "></div>
+            <h2 style="font-size: 24px;
+            font-weight: 700;
+            line-height: 100%;
+            ">
+                Auction
+                Sheet Verification</h2>
+        </div>
+        <button id="printReport" style="margin: 0 25px 25px auto; display: flex;" class="print-btn">Print
+            Report</button>
+
+        <div style="margin: 0 48px;">
+            <div style="background-color: #F5F5F5 !important;" class="top-headings">
+                <span class="top-title" style="color:#000000">
+                    {{ $data->data[0]->maker . ' ' . $data->data[0]->model . ' ' . $data->data[0]->grade }}
+                </span>
+                <span class="top-title" style="color:#D9534F; display: flex; gap: 8px">
+                    Auction
+                    Grade: <div class="value" style="color: #D9534F">
+                        {{ $data->data[0]->score }}
+                    </div>
+                </span>
+            </div>
+
+            <div style="margin: 0px 0px 25px 0px;" class="row g-4">
+
+                <div class="col-lg-4 col-sm-12">
+                    <div id="carouselExampleIndicators" class="carousel slide" data-bs-ride="carousel">
+
+                        {{-- Carousel Items --}}
+                        <div class="carousel-inner">
+                            @foreach ($data->data[0]->images as $index => $image)
+                                @if (!empty($image))
+                                    @php
+                                        // If it's a remote URL or data URI, keep as-is; else use asset() for public path
+                                        $src = (is_string($image) && preg_match('#^(?:https?:)?//|data:image#i', $image))
+                                               ? $image
+                                               : asset(ltrim($image, '/'));
+                                    @endphp
+                                    <div class="carousel-item {{ $index == 1 ? 'active' : '' }}">
+                                        <img style="height: 299px;" src="{{ $src }}" id="main_image"
+                                            class="d-block w-100" alt="Car Image">
+                                    </div>
+                                @endif
+                            @endforeach
+                        </div>
+
+                        {{-- Carousel Controls --}}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators"
+                            data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators"
+                            data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+
+                        {{-- Indicators --}}
+                        <div class="carousel-indicators">
+                            @foreach ($data->data[0]->images as $index => $image)
+                                @if (!empty($image))
+                                    @php
+                                        // If it's a remote URL or data URI, keep as-is; else use asset() for public path
+                                        $src = (is_string($image) && preg_match('#^(?:https?:)?//|data:image#i', $image))
+                                               ? $image
+                                               : asset(ltrim($image, '/'));
+                                    @endphp
+                                    <button type="button" data-bs-target="#carouselExampleIndicators"
+                                        data-bs-slide-to="{{ $index }}"
+                                        class="{{ $index == 0 ? 'active' : '' }} thumbnail"
+                                        aria-current="{{ $index == 0 ? 'true' : 'false' }}"
+                                        aria-label="Slide {{ $index + 1 }}">
+                                        <img style="height: 76px" src="{{ $src }}" class="d-block w-100"
+                                            alt="...">
+                                    </button>
+                                @endif
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Car Basic Details -->
+                <div class="col-lg-8 col-sm-12">
+
+                    <div style="height: 100%; border-radius: 25px; background-color: #FAFAFA !important;
+        padding: 24px 48px 24PX 48px;"
+                        class="specs-heading row justify-content-between">
+
+                        <div class="col-sm-4">
+                            <div class="car-heading-section">
+                                <div>
+                                    <svg width="30" height="30" viewBox="0 0 30 30" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M8.75 3.75V5C8.75 5.66304 9.01339 6.29893 9.48223 6.76777C9.95107 7.23661 10.587 7.5 11.25 7.5H18.75C19.413 7.5 20.0489 7.23661 20.5178 6.76777C20.9866 6.29893 21.25 5.66304 21.25 5V3.75H22.5C23.163 3.75 23.7989 4.01339 24.2678 4.48223C24.7366 4.95107 25 5.58696 25 6.25V20C25 21.9891 24.2098 23.8968 22.8033 25.3033C21.3968 26.7098 19.4891 27.5 17.5 27.5H7.5C6.83696 27.5 6.20107 27.2366 5.73223 26.7678C5.26339 26.2989 5 25.663 5 25V6.25C5 5.58696 5.26339 4.95107 5.73223 4.48223C6.20107 4.01339 6.83696 3.75 7.5 3.75H8.75ZM15 17.5H11.25C10.9185 17.5 10.6005 17.6317 10.3661 17.8661C10.1317 18.1005 10 18.4185 10 18.75C10 19.0815 10.1317 19.3995 10.3661 19.6339C10.6005 19.8683 10.9185 20 11.25 20H15C15.3315 20 15.6495 19.8683 15.8839 19.6339C16.1183 19.3995 16.25 19.0815 16.25 18.75C16.25 18.4185 16.1183 18.1005 15.8839 17.8661C15.6495 17.6317 15.3315 17.5 15 17.5ZM18.75 12.5H11.25C10.9314 12.5004 10.625 12.6223 10.3933 12.8411C10.1616 13.0598 10.0222 13.3587 10.0035 13.6767C9.98486 13.9948 10.0883 14.308 10.2928 14.5523C10.4973 14.7966 10.7874 14.9536 11.1038 14.9913L11.25 15H18.75C19.0815 15 19.3995 14.8683 19.6339 14.6339C19.8683 14.3995 20 14.0815 20 13.75C20 13.4185 19.8683 13.1005 19.6339 12.8661C19.3995 12.6317 19.0815 12.5 18.75 12.5ZM17.5 2.5C17.8186 2.50035 18.125 2.62235 18.3567 2.84106C18.5884 3.05977 18.7278 3.35869 18.7465 3.67674C18.7651 3.9948 18.6617 4.30797 18.4572 4.55229C18.2527 4.79661 17.9626 4.95362 17.6462 4.99125L17.5 5H12.5C12.1814 4.99965 11.875 4.87765 11.6433 4.65894C11.4116 4.44023 11.2722 4.14131 11.2535 3.82326C11.2349 3.5052 11.3383 3.19203 11.5428 2.94771C11.7473 2.70339 12.0374 2.54638 12.3538 2.50875L12.5 2.5H17.5Z"
+                                            fill="#1BAB6E" />
+                                    </svg>
+
+
+                                </div>
+                                <div>
+                                    <div class="car-specs-heading">Auction:</div>
+                                    <div class="car-specs">
+                                        {{ $data->data[0]->auction ?: 'N/A' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="car-heading-section">
+                                <div>
+                                    <svg width="30" height="30" viewBox="0 0 30 30" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <g clip-path="url(#clip0_27412_5346)">
+                                            <path
+                                                d="M24.3757 20.6253C26.8757 23.2378 28.1257 25.191 28.1257 26.4847C28.1257 28.4272 26.4475 30.0003 24.3757 30.0003C22.3038 30.0003 20.6257 28.4253 20.6257 26.4847C20.6257 25.191 21.8757 23.2378 24.3757 20.6253ZM10.9825 0.281577L22.87 12.3753L22.9 12.4128L23.5075 13.0147C24.001 13.5051 24.2953 14.161 24.3334 14.8557C24.3715 15.5504 24.1507 16.2345 23.7138 16.776L23.5207 16.9897L15.1319 25.4516C14.8717 25.7142 14.5622 25.9229 14.2212 26.0658C13.8803 26.2088 13.5144 26.283 13.1447 26.2844C12.775 26.2858 12.4086 26.2143 12.0666 26.074C11.7245 25.9336 11.4135 25.7272 11.1513 25.4666L2.74567 16.9878C2.22072 16.4587 1.92724 15.7429 1.9297 14.9976C1.93216 14.2523 2.23036 13.5384 2.7588 13.0128L11.1438 4.66908C11.4157 4.39533 11.7307 4.19283 12.0663 4.05595L9.64567 1.59408C9.48319 1.41462 9.39642 1.17927 9.40354 0.937287C9.41066 0.695306 9.5111 0.465459 9.68385 0.295861C9.8566 0.126262 10.0883 0.030063 10.3303 0.0274005C10.5724 0.024738 10.8061 0.115819 10.9825 0.281577ZM13.7875 5.99845C13.6119 5.82384 13.3743 5.72583 13.1266 5.72583C12.8789 5.72583 12.6413 5.82384 12.4657 5.99845L4.08255 14.3441C3.90729 14.5178 3.80758 14.7536 3.80505 15.0003H22.4613C22.4588 14.7536 22.3591 14.5178 22.1838 14.3441L13.7875 6.00033V5.99845Z"
+                                                fill="#1BAB6E" />
+                                        </g>
+                                        <defs>
+                                            <clipPath id="clip0_27412_5346">
+                                                <rect width="30" height="30" fill="white" />
+                                            </clipPath>
+                                        </defs>
+                                    </svg>
+
+                                </div>
+                                <div>
+                                    <div class="car-specs-heading">Color:</div>
+                                    <div class="car-specs">
+                                        {{ $data->data[0]->color ?: 'N/A' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="car-heading-section">
+                                <div>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"
+                                        viewBox="0 0 30 30" fill="none">
+                                        <path
+                                            d="M23.4659 10.612C25.2685 10.612 26.7351 9.14549 26.7351 7.34285V3.26918C26.7351 1.46654 25.2685 0 23.4659 0C21.6632 0 20.1967 1.46654 20.1967 3.26918V4.00482H9.80393V3.26918C9.80398 1.46654 8.33744 0 6.53486 0C4.73223 0 3.26562 1.46654 3.26562 3.26918V7.34285C3.26562 9.14549 4.73223 10.612 6.53486 10.612C8.3375 10.612 9.80404 9.14549 9.80404 7.34285V6.60721H13.6992V15.2248H12.3977C11.8587 15.2248 11.4218 15.6617 11.4218 16.2006V21.5263C11.4218 22.0652 11.8587 22.5022 12.3977 22.5022H13.6992V23.3927H9.80404V22.6571C9.80404 20.8545 8.3375 19.3879 6.53486 19.3879C4.73223 19.3879 3.26562 20.8545 3.26562 22.6571V26.7308C3.26562 28.5334 4.73223 29.9999 6.53486 29.9999C8.3375 29.9999 9.80404 28.5334 9.80404 26.7308V25.9951H20.1968V26.7308C20.1968 28.5334 21.6634 29.9999 23.466 29.9999C25.2686 29.9999 26.7352 28.5334 26.7352 26.7308V22.6571C26.7352 20.8545 25.2686 19.3879 23.466 19.3879C21.6634 19.3879 20.1968 20.8545 20.1968 22.6571V23.3927H16.3016V22.5022H17.7234C18.2623 22.5022 18.6993 22.0652 18.6993 21.5263V16.2006C18.6993 15.6617 18.2623 15.2248 17.7234 15.2248H16.3016V6.60721H20.1968V7.34285C20.1968 9.14549 21.6633 10.612 23.4659 10.612Z"
+                                            fill="#1BAB6E" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="car-specs-heading">Chassis Number:</div>
+                                    <div class="car-specs">
+                                        {{ $data->data[0]->chassis_number ?: $chassis_no }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="car-heading-section">
+                                <div>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="23"
+                                        viewBox="0 0 30 23" fill="none">
+                                        <g clip-path="url(#clip0_27051_74582)">
+                                            <path fill-rule="evenodd" clip-rule="evenodd"
+                                                d="M10.6396 22.4189L7.78809 19.5812H5.8252C5.13916 19.5812 4.57764 19.022 4.57764 18.3387V16.2233H3.38867V18.6986C3.38867 19.2262 2.9541 19.6591 2.42432 19.6591H0.964355C0.43457 19.6591 0 19.2262 0 18.6986V10.3098C0 9.78211 0.43457 9.3493 0.964355 9.3493H2.42432C2.9541 9.3493 3.38867 9.78211 3.38867 10.3098V12.7851H4.57764V10.5091C4.57764 9.82588 5.13916 9.26662 5.8252 9.26662H7.91016L10.8569 6.14695C11.1987 5.8503 11.6528 5.74574 12.1826 5.76763H24.3237C24.7437 5.81383 25.0635 5.97431 25.2588 6.27582C25.4541 6.57247 25.4224 6.74025 25.4224 7.07337V12.7851H26.6113V10.3098C26.6113 9.78211 27.0459 9.3493 27.5757 9.3493H29.0356C29.5654 9.3493 30 9.78211 30 10.3098V18.6986C30 19.2262 29.5654 19.6591 29.0356 19.6591H27.5757C27.0459 19.6591 26.6113 19.2262 26.6113 18.6986V16.2233H25.4224V16.447C25.4224 17.1108 25.4419 17.512 25.0171 18.0615C24.9365 18.1661 24.8462 18.2658 24.7461 18.3582L20.3931 22.6037C20.1758 22.8444 19.8462 22.9757 19.4116 23H11.9897C11.4355 22.9757 10.9839 22.786 10.6396 22.4189ZM15.5542 15.0221L12.4683 14.7327L15.0269 9.14991H18.5254L16.5405 12.3523L20.1099 12.7462L13.5571 20.5806L15.5542 15.0221ZM12.6904 0H21.1133C21.6431 0 22.0776 0.432815 22.0776 0.960461V2.41453C22.0776 2.94217 21.6431 3.37499 21.1133 3.37499H18.6279V4.59805H15.1758V3.37499H12.6904C12.1606 3.37499 11.7261 2.94217 11.7261 2.41453V0.960461C11.7261 0.432815 12.1606 0 12.6904 0Z"
+                                                fill="#1BAB6E" />
+                                        </g>
+                                        <defs>
+                                            <clipPath id="clip0_27051_74582">
+                                                <rect width="30" height="23" fill="white" />
+                                            </clipPath>
+                                        </defs>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="car-specs-heading">Engine Capacity:</div>
+                                    <div class="car-specs">
+                                        {{ $data->data[0]->displacement ?: 'N/A' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="car-heading-section">
+                                <div>
+                                    <svg width="30" height="30" viewBox="0 0 30 30" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M25.2222 26.2H5.77778V10.8H25.2222M21.0556 1V3.8H9.94444V1H7.16667V3.8H5.77778C4.23611 3.8 3 5.046 3 6.6V26.2C3 26.9426 3.29266 27.6548 3.81359 28.1799C4.33453 28.705 5.04107 29 5.77778 29H25.2222C25.9589 29 26.6655 28.705 27.1864 28.1799C27.7073 27.6548 28 26.9426 28 26.2V6.6C28 5.85739 27.7073 5.1452 27.1864 4.6201C26.6655 4.095 25.9589 3.8 25.2222 3.8H23.8333V1M22.4444 16.4H15.5V23.4H22.4444V16.4Z"
+                                            fill="#1BAB6E" />
+                                    </svg>
+
+                                </div>
+                                <div>
+                                    <div class="car-specs-heading">Date:</div>
+                                    <div class="car-specs">
+                                        {{ $data->data[0]->date ?: 'N/A' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-sm-4">
+                            <div class="car-heading-section">
+                                <div>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="28"
+                                        viewBox="0 0 30 28" fill="none">
+                                        <path fill-rule="evenodd" clip-rule="evenodd"
+                                            d="M0.771484 10.7093H2.59766V0H7.30469V10.7093H9.04053V2.54879H12.6587V10.7093H17.3535V7.25708L22.7637 10.7093H23.7476V7.25708L29.1577 10.7093H29.2285C29.6533 10.7093 30.0024 11.0595 30.0024 11.4855V27.2263C30.0024 27.6523 29.6533 28.0024 29.2285 28.0024H0.771484C0.34668 28.0024 0 27.6523 0 27.2263V11.4855C0 11.0595 0.34668 10.7093 0.771484 10.7093ZM18.5156 18.3043H15.8008C15.6787 18.3043 15.5786 18.4047 15.5786 18.5271V21.2497C15.5786 21.3722 15.6787 21.4725 15.8008 21.4725H18.5156C18.6377 21.4725 18.7378 21.3722 18.7378 21.2497V18.5271C18.7378 18.4047 18.6377 18.3043 18.5156 18.3043ZM18.7378 14.2253H16.0229C15.9009 14.2253 15.8008 14.3256 15.8008 14.4481V17.1707C15.8008 17.2931 15.9009 17.3935 16.0229 17.3935H18.7378C18.8599 17.3935 18.96 17.2931 18.96 17.1707V14.4481C18.96 14.3256 18.8599 14.2253 18.7378 14.2253ZM20.7935 14.4481H23.5083C23.6304 14.4481 23.7305 14.5484 23.7305 14.6709V17.3935C23.7305 17.5159 23.6304 17.6163 23.5083 17.6163H20.7935C20.6714 17.6163 20.5713 17.5159 20.5713 17.3935V14.6709C20.5713 14.5484 20.6714 14.4481 20.7935 14.4481ZM25.1196 14.6709H27.8345C27.9565 14.6709 28.0566 14.7712 28.0566 14.8937V17.6163C28.0566 17.7387 27.9565 17.8391 27.8345 17.8391H25.1196C24.9976 17.8391 24.8975 17.7387 24.8975 17.6163V14.8937C24.8975 14.7712 24.9976 14.6709 25.1196 14.6709ZM24.8975 19.198H27.6123C27.7344 19.198 27.8345 19.2984 27.8345 19.4208V22.1434C27.8345 22.2658 27.7344 22.3662 27.6123 22.3662H24.8975C24.7754 22.3662 24.6753 22.2658 24.6753 22.1434V19.4208C24.6753 19.2959 24.7729 19.198 24.8975 19.198ZM20.1245 19.4208H22.8394C22.9614 19.4208 23.0615 19.5212 23.0615 19.6436V22.3662C23.0615 22.4886 22.9614 22.589 22.8394 22.589H20.1245C20.0024 22.589 19.9023 22.4886 19.9023 22.3662V19.6436C19.9023 19.5187 20.0024 19.4208 20.1245 19.4208Z"
+                                            fill="#1BAB6E" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="car-specs-heading">Make:</div>
+                                    <div class="car-specs">
+                                        {{ $data->data[0]->maker ?: 'N/A' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="car-heading-section">
+                                <div>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"
+                                        viewBox="0 0 30 30" fill="none">
+                                        <g clip-path="url(#clip0_27051_74589)">
+                                            <path
+                                                d="M15 0C11.0218 0 7.20644 1.58035 4.3934 4.3934C1.58035 7.20644 0 11.0218 0 15C0 18.9782 1.58035 22.7936 4.3934 25.6066C7.20644 28.4196 11.0218 30 15 30C18.9782 30 22.7936 28.4196 25.6066 25.6066C28.4196 22.7936 30 18.9782 30 15C30 11.0218 28.4196 7.20644 25.6066 4.3934C22.7936 1.58035 18.9782 0 15 0ZM8.8725 24.4388C9.63469 22.3376 9.53206 20.0199 8.58714 17.9944C7.64222 15.9689 5.93222 14.401 3.8325 13.635C4.13099 11.1394 5.26341 8.81779 7.04625 7.04625C9.17062 4.92188 11.9963 3.75187 15.0019 3.75187C18.0075 3.75187 20.8313 4.92188 22.9575 7.04625C24.7391 8.81866 25.8713 11.1399 26.1712 13.635C24.0715 14.401 22.3615 15.9689 21.4166 17.9944C20.4717 20.0199 20.3691 22.3376 21.1313 24.4388C19.3238 25.6181 17.2125 26.25 15.0037 26.25C12.795 26.25 10.6838 25.6163 8.87625 24.4388H8.8725ZM16.1644 18.78C16.367 18.8305 16.5469 18.9472 16.6756 19.1116C16.8044 19.276 16.8745 19.4787 16.875 19.6875V21.5625C16.875 22.0781 16.4531 22.5 15.9375 22.5H14.0625C13.8139 22.5 13.5754 22.4012 13.3996 22.2254C13.2238 22.0496 13.125 21.8111 13.125 21.5625V19.6875C13.1255 19.4787 13.1956 19.276 13.3244 19.1116C13.4531 18.9472 13.633 18.8305 13.8356 18.78L14.5312 5.625H15.4688L16.1644 18.78Z"
+                                                fill="#1BAB6E" />
+                                        </g>
+                                        <defs>
+                                            <clipPath id="clip0_27051_74589">
+                                                <rect width="30" height="30" fill="white" />
+                                            </clipPath>
+                                        </defs>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="car-specs-heading">Mileage:</div>
+                                    <div class="car-specs">
+                                        {{ $data->data[0]->mileage ?: 'N/A' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="car-heading-section">
+                                <div>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="28"
+                                        viewBox="0 0 25 28" fill="none">
+                                        <path
+                                            d="M22.2222 25.2H2.77778V9.8H22.2222M18.0556 0V2.8H6.94444V0H4.16667V2.8H2.77778C1.23611 2.8 0 4.046 0 5.6V25.2C0 25.9426 0.292658 26.6548 0.813592 27.1799C1.33453 27.705 2.04107 28 2.77778 28H22.2222C22.9589 28 23.6655 27.705 24.1864 27.1799C24.7073 26.6548 25 25.9426 25 25.2V5.6C25 4.85739 24.7073 4.1452 24.1864 3.6201C23.6655 3.095 22.9589 2.8 22.2222 2.8H20.8333V0M19.4444 15.4H12.5V22.4H19.4444V15.4Z"
+                                            fill="#1BAB6E" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="car-specs-heading">Model Year:</div>
+                                    <div class="car-specs">
+                                        {{ $data->data[0]->year ?: 'N/A' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="car-heading-section">
+                                <div>
+                                    <svg width="30" height="30" viewBox="0 0 30 30" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M5 26.25C3.95833 26.25 3.07292 25.8854 2.34375 25.1562C1.61458 24.4271 1.25 23.5417 1.25 22.5C1.25 21.6875 1.48458 20.9583 1.95375 20.3125C2.42292 19.6667 3.02167 19.2188 3.75 18.9688V11.0312C3.02083 10.7812 2.42208 10.3333 1.95375 9.6875C1.48542 9.04167 1.25083 8.3125 1.25 7.5C1.25 6.45833 1.61458 5.57292 2.34375 4.84375C3.07292 4.11458 3.95833 3.75 5 3.75C6.04167 3.75 6.92708 4.11458 7.65625 4.84375C8.38542 5.57292 8.75 6.45833 8.75 7.5C8.75 8.3125 8.51583 9.04167 8.0475 9.6875C7.57917 10.3333 6.98 10.7812 6.25 11.0312V13.75H13.75V11.0312C13.0208 10.7812 12.4221 10.3333 11.9537 9.6875C11.4854 9.04167 11.2508 8.3125 11.25 7.5C11.25 6.45833 11.6146 5.57292 12.3438 4.84375C13.0729 4.11458 13.9583 3.75 15 3.75C16.0417 3.75 16.9271 4.11458 17.6562 4.84375C18.3854 5.57292 18.75 6.45833 18.75 7.5C18.75 8.3125 18.5158 9.04167 18.0475 9.6875C17.5792 10.3333 16.98 10.7812 16.25 11.0312V13.75H22.5C22.8542 13.75 23.1512 13.6304 23.3912 13.3913C23.6312 13.1521 23.7508 12.855 23.75 12.5V11.0312C23.0208 10.7812 22.4221 10.3333 21.9538 9.6875C21.4854 9.04167 21.2508 8.3125 21.25 7.5C21.25 6.45833 21.6146 5.57292 22.3438 4.84375C23.0729 4.11458 23.9583 3.75 25 3.75C26.0417 3.75 26.9271 4.11458 27.6562 4.84375C28.3854 5.57292 28.75 6.45833 28.75 7.5C28.75 8.3125 28.5158 9.04167 28.0475 9.6875C27.5792 10.3333 26.98 10.7812 26.25 11.0312V12.5C26.25 13.5417 25.8854 14.4271 25.1562 15.1562C24.4271 15.8854 23.5417 16.25 22.5 16.25H16.25V18.9688C16.9792 19.2188 17.5783 19.6667 18.0475 20.3125C18.5167 20.9583 18.7508 21.6875 18.75 22.5C18.75 23.5417 18.3854 24.4271 17.6562 25.1562C16.9271 25.8854 16.0417 26.25 15 26.25C13.9583 26.25 13.0729 25.8854 12.3438 25.1562C11.6146 24.4271 11.25 23.5417 11.25 22.5C11.25 21.6875 11.4846 20.9583 11.9537 20.3125C12.4229 19.6667 13.0217 19.2188 13.75 18.9688V16.25H6.25V18.9688C6.97917 19.2188 7.57833 19.6667 8.0475 20.3125C8.51667 20.9583 8.75083 21.6875 8.75 22.5C8.75 23.5417 8.38542 24.4271 7.65625 25.1562C6.92708 25.8854 6.04167 26.25 5 26.25Z"
+                                            fill="#1BAB6E" />
+                                    </svg>
+
+                                </div>
+                                <div>
+                                    <div class="car-specs-heading">Transmission:</div>
+                                    <div class="car-specs">
+                                        {{ $data->data[0]->transmission ?: 'N/A' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End Car Basic Details -->
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <section class="position-relative print-page-break" style="margin: 0 48px;">
+
+        <!-- Auction Sheet Start -->
+        <section style="border-radius: 24px; background-color: #FAFAFA; margin: 25px 0px; height: 95vh;"
+            class="customBg">
+            <div style="text-align: center;" class="main-title mb-2">Auction Sheet</div>
+
+            @php
+                $src = (is_string($data->data[0]->images[0]) && preg_match('#^(?:https?:)?//|data:image#i', $data->data[0]->images[0]))
+                       ? $data->data[0]->images[0]
+                       : asset(ltrim($data->data[0]->images[0], '/'));
+            @endphp
+            <img class="auction_sheet_image" src="{{ $src }}"
+                style="width: 100%; height: 90%; display: block; object-fit: contain;" alt="Car Inspection Image">
+
+            <img class="watermark-img" src="{{ asset('images/watermark.png') }}" alt="Watermark"
+                style="
+                         position: absolute;
+                         top: 10%;
+                         left: 10%;
+                         opacity: 1;
+                         width: 85vw;
+                         pointer-events: none;
+                     ">
+        </section>
+    </section>
+
+    <section style="margin: 0 48px;">
+        <div class="row justify-content-between" style="margin: 0">
+            <!-- Left column -->
+            <div style="border-radius: 24px; background-color: #FAFAFA; padding: 25px;"
+                class="col-md-5 my-3 print-page-break">
+                <div class="cardparent">
+                    @foreach ($damagePointsLeft as $index => $point)
+                        <div
+                            style="display: flex; align-items: center; padding:0.5rem; background-color: {{ $index % 2 !== 0 ? '#F5F5F5' : '#FFFFFF' }}; {{ $index < count($damagePointsLeft) - 1 ? 'border-bottom: 1px solid #E1E1E1;' : '' }}">
+                            <span class="pointname">{{ $point['title'] }}</span>
+                            <div class="border-start mx-3" style="color:#B2B2B2; height: 20px;"></div>
+                            <span class="pointdescription">{{ $point['description'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- Right column -->
+            <div style="border-radius: 24px; background-color: #FAFAFA; padding: 25px;"
+                class="col-md-5 my-3 print-page-break">
+                <div class="cardparent">
+                    @foreach ($damagePointsRight as $index => $point)
+                        <div
+                            style="display: flex; align-items: center; padding: 0.5rem; background-color: {{ $index % 2 !== 0 ? '#F5F5F5' : '#FFFFFF' }}; {{ $index < count($damagePointsRight) - 1 ? 'border-bottom: 1px solid #E1E1E1;' : '' }}">
+                            <span class="pointname">{{ $point['title'] }}</span>
+                            <div class="border-start mx-3" style="height: 20px;"></div>
+                            <span class="pointdescription">{{ $point['description'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section style="margin: 0 !important" class="print-page-break">
+        <div class="print-header">
+            <img style="height: 35px;" src="{{ asset('images/Logo-new.png') }}" alt="Logo">
+            <div style="height: 28px; width: 1px; background: #ffffff "></div>
+            <h2
+                style="font-size: 24px;
+                font-weight: 700;
+                line-height: 100%;
+                ">
+                How To Read Auction Sheet?</h2>
+        </div>
+        <!-- Image -->
+        <div style="margin: 0 48px 48px 48px;">
+            <img class="auction_details_image" src="/images/readauctionsheet.png"
+                style="height: 110vh; width: 90vw; object-fit: contain;" alt="Read Inspection Image">
+        </div>
+    </section>
+</body>
+<script>
+    // Function to handle the title change, print, and restore title
+    function handlePrint() {
+        const originalTitle = document.title;
+        const newTitle = "{{ $data->data[0]->chassis_number ?: $chassis_no }}";
+
+        // Change the title immediately
+        document.title = 'Auction_Report_' + newTitle;
+
+        // Use setTimeout to ensure the title change happens before triggering print
+        setTimeout(() => {
+            // Trigger the print dialog
+            window.print();
+
+            // Restore the original title after printing
+            document.title = originalTitle;
+        }, 0); // Small delay to ensure title update takes effect
+    }
+
+    // Trigger print when the page loads (only once)
+    window.addEventListener('load', handlePrint);
+
+    // Trigger print when the button is clicked
+    document.getElementById('printReport').addEventListener('click', handlePrint);
+</script>
+
+
+</html>

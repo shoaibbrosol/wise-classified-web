@@ -1,0 +1,10 @@
+{
+    "name": "offlinepayment",
+    "version": "5.1.0",
+    "display_name": "Offline Payment",
+    "description": "Manual offline payment gateway for your transactions.",
+    "author": "Hafiz",
+    "category": "payment",
+    "has_installer": true,
+    "item_id": ""
+}

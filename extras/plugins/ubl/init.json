@@ -1,0 +1,10 @@
+{
+    "name": "ubl",
+    "version": "5.0.0",
+    "display_name": "UBL",
+    "description": "Payment with Ubl",
+    "author": "Hafiz",
+    "category": "payment",
+    "has_installer": true,
+    "item_id": ""
+}

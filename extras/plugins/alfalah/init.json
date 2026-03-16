@@ -1,0 +1,10 @@
+{
+    "name": "alfalah",
+    "version": "5.0.0",
+    "display_name": "Alfalah",
+    "description": "Payment with alfalah",
+    "author": "Hafiz",
+    "category": "payment",
+    "has_installer": true,
+    "item_id": ""
+}

@@ -1,0 +1,10 @@
+{
+    "name": "askari",
+    "version": "5.0.0",
+    "display_name": "Askari",
+    "description": "Payment with Askari",
+    "author": "Hafiz",
+    "category": "payment",
+    "has_installer": true,
+    "item_id": ""
+}
